@@ -11,7 +11,7 @@
 | Step | Branch | PR | Status | Notes |
 |---|---|---|---|---|
 | S00 | step/s00-bootstrap | [#1](https://github.com/2001Aswin89/relay-orchestrator/pull/1) | ready for review | Stack healthy; CI green; repo settings applied |
-| S01 | step/s01-database | | ready for review | 5 tables via Alembic 0001; relay_test DB; 8 tests green |
+| S01 | step/s01-database | [#2](https://github.com/2001Aswin89/relay-orchestrator/pull/2) | ready for review | 5 tables via Alembic 0001; relay_test DB; 8 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
