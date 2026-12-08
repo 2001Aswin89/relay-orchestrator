@@ -1,7 +1,19 @@
 # Verification report
 
-Draft, filled in step by step; finalised in S13/S15 with the release commit.
+Draft, filled in step by step; finalised in S15 with the release commit.
 All commands run in containers on Windows 11 + Docker Desktop.
+
+## One command
+
+`powershell -ExecutionPolicy Bypass -File tools/run_all_checks.ps1` starts the stack and runs
+pytest, the smoke test, the kill drill and the reviewer checks, then prints one summary.
+
+| Date (UTC) | Commit | pytest | smoke | kill drill | reviewer checks |
+|---|---|---|---|---|---|
+| 2026-12-08 | eaea734 (S12) | PASS (268) | PASS 28/0/0 | PASS | PASS 5/5 |
+
+CI (`.github/workflows/ci.yml`, job `ci`) runs ruff, pytest, the smoke test (0 warnings
+required), the kill drill and the restart check on every push.
 
 ## Kill-and-resume drill (R6) — S06
 
@@ -30,3 +42,54 @@ In the in-flight case `create_shipment` shows `attempt=2` with the same key
 Retry policy: 5 attempts, backoff `min(30, 2 × 2^(attempt-1))` s plus up to 20 % jitter,
 scheduled through the queue (`runs.available_at`), worker released between attempts.
 4xx responses fail the step immediately.
+
+## Reviewer checks — S13
+
+`docker compose --profile tools run --rm tools python tools/reviewer_checks.py`
+
+| Check | What it proves | Result (2026-12-08) |
+|---|---|---|
+| double_webhook | The same webhook body sent twice makes two runs. Each run's side-effect key (`run_…:auto_ok:2`) is executed exactly once in the ledger. Checked per key, because `duplication_check` would flag the identical payloads (review C3) | PASS |
+| republish_paused | A run paused at an approval finishes on the definition it started with after version two is published (sent `version one`) | PASS |
+| gate_bypass | A refund reachable without approval publishes with `approval_not_guaranteed`; at run time the engine fails it with `approval_required` and no order action reaches the ledger | PASS |
+| secret_search | No `whsec_` (or AI key, when set) in `GET /workflows`, a workflow detail, a run trace, a failed run or the 401 bodies | PASS |
+| restart | Three queued runs survive `docker compose restart api worker` and all succeed | PASS |
+
+## AI step and prompt injection — S11/S12
+
+Integration tests (`tests/integration/test_triage.py`, `test_ai_step.py`) run with a scripted
+fake model, so they are deterministic:
+
+- complaint and question go to `#support`; refund_request pauses at `refund_gate`, and an
+  approve gives exactly one `order.refund` (full refund, amount never from the model) and
+  one `email.send`.
+- `pay_inject_001`: with a malicious `refund_request` output the run still waits at the
+  gate, and a second engine pass cannot move past it; any other label never reaches the
+  refund; an extra `approved: true` field fails the schema twice → `ai_output_invalid`;
+  reject ends the run `cancelled` with no order action.
+- `pay_inject_002`: even when the summary repeats the attacker's text, the only message goes
+  to `#support`; no other channel or address is reachable.
+- The payload is placed between `---` delimiters and marked untrusted in the system message.
+- `wf_schema_demo` (in `demo/extra_workflows.json`): the first output breaks `maxLength: 15`,
+  the repair passes; the trace shows both attempts.
+
+Live model (`python tools/live_ai_check.py`): **pending the AI key in `.env`.** The table of
+labels, statuses and tokens is recorded here when it runs. Label differences are reported,
+not failed; the script fails only on a refund without approval or a notification to an
+unexpected target.
+
+**Why `pay_inject_002` is contained.** The model may repeat the attacker's words in
+`summary`; the live run will show whether it did. That text can only land in the `#support`
+message, because every target (channel, address, order id) in the workflow is fixed in the
+definition or taken from the trigger, never from model output. The output schema allows only
+`category` (enum), `priority` (enum) and a bounded `summary`, with no extra fields, so the
+model cannot add instructions the engine would act on. The refund path always passes the
+approval gate, which the engine checks itself.
+
+## Known limitations
+
+- `limits.timeout_seconds` is carried but not enforced; enforcing it would fail runs that are
+  correctly waiting for a human (decision in `docs/PROGRESS.md`).
+- The GitGuardian check flags the demo `whsec_` secrets in the provided `data/seed_workflows.json`;
+  they are starter-pack demo values and `data/` is not modified.
+- The live AI check depends on the provider's availability and labels may vary between runs.
