@@ -1,11 +1,11 @@
 # Progress
 
 ## Current
-- Step: S09 — Console
-- Branch: step/s09-console (stacked on step/s08-approvals)
-- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/10
+- Step: S10 — Step cap, extra caps, full CI
+- Branch: step/s10-caps-ci (stacked on step/s09-console)
+- PR: (link)
 - State: ready for review
-- Next action: Aswin merges #1–#10 in order; S10 (step cap tests, extra caps, full CI) starts stacked on step/s09-console.
+- Next action: Aswin merges #1–#11 in order (tag m3-durable after S10); S11 (AI adapter) needs the Gemini key and model in .env.
 
 ## Step log
 | Step | Branch | PR | Status | Notes |
@@ -20,6 +20,7 @@
 | S07 | step/s07-retries | [#8](https://github.com/2001Aswin89/relay-orchestrator/pull/8) | ready for review | Queue-scheduled retries with backoff; failure drills a, b, c PASS (docs/VERIFICATION.md); 195 tests green |
 | S08 | step/s08-approvals | [#9](https://github.com/2001Aswin89/relay-orchestrator/pull/9) | ready for review | Approval + order_action handlers, approvals API, reject, cancel; full smoke 28 PASS / 0 WARN / 0 FAIL; 217 tests green |
 | S09 | step/s09-console | [#10](https://github.com/2001Aswin89/relay-orchestrator/pull/10) | ready for review | React console at /console: sign-in, runs, run detail + cancel, approvals, workflows + trigger, heartbeat; checked in a browser; smoke 28/0/0; 225 tests green |
+| S10 | step/s10-caps-ci | | ready for review | Cap tests, token budget cap, CI runs smoke (0 WARN) + kill drill + restart check; 229 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
@@ -39,6 +40,8 @@
 - 2026-12-08: Drill (c) keeps the 15 s latency until the first timed-out call has finished in the mock world, then restores it; restoring earlier would let a retry execute before the first call stores its key (P10), which is a property of the mock world, not the engine.
 
 - 2026-12-08: A decided approval step is stored as `succeeded` with output `{decision, decided_by}` for both approve and reject (the run, not the step, carries the rejection). Cancel marks in-progress (`running`/`waiting`) steps `failed` with code `cancelled`. `POST /runs/{id}/cancel` returns the run detail (200).
+
+- 2026-12-08: S10 extra caps: `limits.max_ai_tokens` enforced (`token_budget_exceeded` when tokens used exceed the budget, so a 0 budget only blocks runs that actually used tokens). `limits.timeout_seconds` is NOT enforced: measured from run start it would fail runs that waited on a human approval longer than the limit (seed expense workflow has 300 s). Listed as a known limitation (cut-list item 2, partly applied).
 
 ## Known issues
 - GitGuardian flags the demo webhook secrets in the provided `data/seed_workflows.json` (unchangeable starter data). Needs Aswin's call: mark as false positive in GitGuardian, or add a `.gitguardian.yaml` ignore.

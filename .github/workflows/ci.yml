@@ -37,6 +37,20 @@ jobs:
       - name: Tests
         run: docker compose run --rm dev pytest -q
 
+      - name: Build tools image
+        run: docker compose --profile tools build tools
+
+      - name: Smoke test (must pass with 0 warnings)
+        run: |
+          docker compose run --rm tools python scripts/smoke_test.py --url http://api:8080 --token relay-demo-token --world http://mockworld:9210 | tee smoke.txt
+          grep -Eq "passed, 0 warnings, 0 failed" smoke.txt
+
+      - name: Kill-and-resume drill
+        run: docker compose run --rm tools python tools/kill_resume_drill.py
+
+      - name: Queued runs survive a restart
+        run: docker compose run --rm tools python tools/restart_check.py
+
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color

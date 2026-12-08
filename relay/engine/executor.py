@@ -143,18 +143,9 @@ class Executor:
                 s.commit()
                 return None
 
-            max_steps = int((run.definition_snapshot.get("limits") or {}).get("max_steps") or 0)
-            if max_steps and run.steps_executed >= max_steps:
-                self._finish(
-                    s,
-                    run,
-                    "failed",
-                    {
-                        "code": "max_steps_exceeded",
-                        "message": f"max_steps cap ({max_steps}) exceeded before node {next_id}",
-                        "node_id": next_id,
-                    },
-                )
+            cap = self._cap_exceeded(run, next_id)
+            if cap is not None:
+                self._finish(s, run, "failed", cap)
                 s.commit()
                 return None
 
@@ -330,6 +321,29 @@ class Executor:
             return False
 
     # ------------------------------------------------------------- helpers
+
+    @staticmethod
+    def _cap_exceeded(run: Run, next_id: str) -> dict[str, Any] | None:
+        """Checked before each new step; re-running a crashed step never counts again."""
+        limits = run.definition_snapshot.get("limits") or {}
+        max_steps = limits.get("max_steps")
+        if isinstance(max_steps, int) and max_steps > 0 and run.steps_executed >= max_steps:
+            return {
+                "code": "max_steps_exceeded",
+                "message": f"max_steps cap ({max_steps}) exceeded before node {next_id}",
+                "node_id": next_id,
+            }
+        budget = limits.get("max_ai_tokens")
+        if isinstance(budget, int | float) and run.ai_tokens_used > budget:
+            return {
+                "code": "token_budget_exceeded",
+                "message": (
+                    f"max_ai_tokens cap ({budget}) exceeded: {run.ai_tokens_used} tokens used"
+                    f" before node {next_id}"
+                ),
+                "node_id": next_id,
+            }
+        return None
 
     @staticmethod
     def _next_node(node: dict[str, Any], step: Step) -> str | None:
