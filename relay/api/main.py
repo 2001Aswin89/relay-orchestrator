@@ -5,13 +5,15 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from relay.api.deps import get_db
-from relay.api.routes import workflows
+from relay.api.routes import runs, triggers, workflows
 from relay.errors import install_error_handlers
 from relay.models import WorkerHeartbeat
 
 app = FastAPI(title="Relay", version="0.1.0")
 install_error_handlers(app)
 app.include_router(workflows.router)
+app.include_router(triggers.router)
+app.include_router(runs.router)
 
 
 @app.get("/health")
