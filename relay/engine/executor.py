@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import exists, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from relay.adapters.http_client import HttpClient, get_http_client
@@ -23,7 +24,7 @@ from relay.engine.retry import backoff_seconds, should_retry
 from relay.masking import mask_values
 from relay.models import Approval, Run, Step
 from relay.rules.catalog import Catalog, get_catalog
-from relay.runs import secrets_for
+from relay.runs import new_approval_id, secrets_for
 
 log = logging.getLogger("relay.executor")
 
@@ -304,13 +305,23 @@ class Executor:
                 return False
 
             if isinstance(outcome, ApprovalSignal):
-                self._fail(
-                    s,
-                    run,
-                    step,
-                    StepError("unsupported_node_type", "approvals arrive in S08"),
-                    secrets,
+                # One transaction: approval row (unique on run + sequence, so a re-run
+                # cannot duplicate it), step waiting, run parked.
+                s.execute(
+                    pg_insert(Approval)
+                    .values(
+                        id=new_approval_id(),
+                        run_id=run.id,
+                        node_id=step.node_id,
+                        step_sequence=step.sequence,
+                        message=mask_values(outcome.message, secrets),
+                        status="pending",
+                    )
+                    .on_conflict_do_nothing(index_elements=["run_id", "step_sequence"])
                 )
+                step.status = "waiting"
+                run.status = "waiting_approval"
+                self._release(s, run.id)
                 s.commit()
                 return False
 

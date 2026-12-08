@@ -1,11 +1,11 @@
 # Progress
 
 ## Current
-- Step: S07 — Retries, backoff, timeouts
-- Branch: step/s07-retries (stacked on step/s06-durability)
-- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/8
+- Step: S08 — Approvals, gate, cancel
+- Branch: step/s08-approvals (stacked on step/s07-retries)
+- PR: (link)
 - State: ready for review
-- Next action: Aswin merges #1–#8 in order; S08 (approvals, gate, cancel) starts stacked on step/s07-retries.
+- Next action: Aswin merges #1–#9 in order; S09 (console) starts stacked on step/s08-approvals.
 
 ## Step log
 | Step | Branch | PR | Status | Notes |
@@ -18,6 +18,7 @@
 | S05 | step/s05-executor-core | [#6](https://github.com/2001Aswin89/relay-orchestrator/pull/6) | ready for review | Executor loop, http client, condition/notify/http_request/delay handlers, step cap, gate; smoke 2, 4, small expense, 6 PASS; 172 tests green |
 | S06 | step/s06-durability | [#7](https://github.com/2001Aswin89/relay-orchestrator/pull/7) | ready for review | Crash-resume tests; tools/kill_resume_drill.py: delay kill point PASS 3/3, inflight PASS (1 replay absorbed); 176 tests green |
 | S07 | step/s07-retries | [#8](https://github.com/2001Aswin89/relay-orchestrator/pull/8) | ready for review | Queue-scheduled retries with backoff; failure drills a, b, c PASS (docs/VERIFICATION.md); 195 tests green |
+| S08 | step/s08-approvals | | ready for review | Approval + order_action handlers, approvals API, reject, cancel; full smoke 28 PASS / 0 WARN / 0 FAIL; 217 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
@@ -35,6 +36,8 @@
 - 2026-12-08: In-flight drill waits latency + 2 s after the kill before restarting the worker, so the killed request finishes inside the mock world and the resumed call meets the stored key (the mock world stores keys only after it responds, P10).
 
 - 2026-12-08: Drill (c) keeps the 15 s latency until the first timed-out call has finished in the mock world, then restores it; restoring earlier would let a retry execute before the first call stores its key (P10), which is a property of the mock world, not the engine.
+
+- 2026-12-08: A decided approval step is stored as `succeeded` with output `{decision, decided_by}` for both approve and reject (the run, not the step, carries the rejection). Cancel marks in-progress (`running`/`waiting`) steps `failed` with code `cancelled`. `POST /runs/{id}/cancel` returns the run detail (200).
 
 ## Known issues
 - GitGuardian flags the demo webhook secrets in the provided `data/seed_workflows.json` (unchangeable starter data). Needs Aswin's call: mark as false positive in GitGuardian, or add a `.gitguardian.yaml` ignore.

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from relay.api.deps import get_db
 from relay.auth import require_token
+from relay.decisions import cancel
 from relay.errors import ApiError, not_found
 from relay.models import RUN_STATUSES, Run
 from relay.runs import run_detail, run_summary
@@ -35,4 +36,10 @@ def get_run(run_id: str, session: Session = Depends(get_db)) -> dict:
     run = session.get(Run, run_id)
     if run is None:
         raise not_found("run", run_id)
+    return run_detail(session, run)
+
+
+@router.post("/runs/{run_id}/cancel")
+def cancel_run(run_id: str, session: Session = Depends(get_db)) -> dict:
+    run = cancel(session, run_id)
     return run_detail(session, run)

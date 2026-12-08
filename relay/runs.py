@@ -16,6 +16,10 @@ def new_run_id() -> str:
     return f"run_{secrets.token_hex(8)}"
 
 
+def new_approval_id() -> str:
+    return f"apr_{secrets.token_hex(6)}"
+
+
 def enqueue(session: Session, workflow: Workflow, trigger_type: str, body: dict) -> Run:
     """Snapshots the published definition and queues a run. Caller commits."""
     run = Run(

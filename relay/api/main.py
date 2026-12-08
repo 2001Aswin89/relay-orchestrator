@@ -5,7 +5,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from relay.api.deps import get_db
-from relay.api.routes import runs, triggers, workflows
+from relay.api.routes import approvals, runs, triggers, workflows
 from relay.errors import install_error_handlers
 from relay.models import WorkerHeartbeat
 
@@ -14,6 +14,7 @@ install_error_handlers(app)
 app.include_router(workflows.router)
 app.include_router(triggers.router)
 app.include_router(runs.router)
+app.include_router(approvals.router)
 
 
 @app.get("/health")
