@@ -19,6 +19,7 @@ from relay.config import Settings, get_settings
 from relay.engine.context import RunContext, TemplateError
 from relay.engine.errors import ApprovalSignal, DelaySignal, StepCall, StepError, Success
 from relay.engine.handlers import HANDLERS
+from relay.engine.retry import backoff_seconds, should_retry
 from relay.masking import mask_values
 from relay.models import Approval, Run, Step
 from relay.rules.catalog import Catalog, get_catalog
@@ -251,7 +252,30 @@ class Executor:
             step.duration_ms = (step.duration_ms or 0) + elapsed_ms
 
             if error is not None:
-                # Transient errors become queue retries in S07; until then all fail.
+                if should_retry(error.retryable, step.attempt, self.settings.retry_max_attempts):
+                    delay = backoff_seconds(
+                        step.attempt,
+                        self.settings.retry_base_seconds,
+                        self.settings.retry_max_seconds,
+                    )
+                    step.error = mask_values(error.to_dict(), secrets)  # step stays running
+                    self._release(s, run.id, available_at=utcnow() + timedelta(seconds=delay))
+                    s.commit()
+                    log.info(
+                        "run %s step %s attempt %d failed (%s); retry in %.1fs",
+                        run.id,
+                        step.node_id,
+                        step.attempt,
+                        error.code,
+                        delay,
+                    )
+                    return False
+                if error.retryable:
+                    error = StepError(
+                        error.code,
+                        f"{error.message} (gave up after {step.attempt} attempts)",
+                        retryable=True,
+                    )
                 self._fail(s, run, step, error, secrets)
                 s.commit()
                 return False

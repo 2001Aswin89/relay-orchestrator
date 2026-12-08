@@ -1,11 +1,11 @@
 # Progress
 
 ## Current
-- Step: S06 — Delay, crash resume, kill drill
-- Branch: step/s06-durability (stacked on step/s05-executor-core)
-- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/7
+- Step: S07 — Retries, backoff, timeouts
+- Branch: step/s07-retries (stacked on step/s06-durability)
+- PR: (link)
 - State: ready for review
-- Next action: Aswin merges #1–#7 in order; S07 (retries) starts stacked on step/s06-durability.
+- Next action: Aswin merges #1–#8 in order; S08 (approvals, gate, cancel) starts stacked on step/s07-retries.
 
 ## Step log
 | Step | Branch | PR | Status | Notes |
@@ -17,6 +17,7 @@
 | S04 | step/s04-triggers-runs | [#5](https://github.com/2001Aswin89/relay-orchestrator/pull/5) | ready for review | Triggers, runs API, RunContext, claim/lease, heartbeat; smoke 1, 3, 4 PASS (Tuesday gate); 147 tests green |
 | S05 | step/s05-executor-core | [#6](https://github.com/2001Aswin89/relay-orchestrator/pull/6) | ready for review | Executor loop, http client, condition/notify/http_request/delay handlers, step cap, gate; smoke 2, 4, small expense, 6 PASS; 172 tests green |
 | S06 | step/s06-durability | [#7](https://github.com/2001Aswin89/relay-orchestrator/pull/7) | ready for review | Crash-resume tests; tools/kill_resume_drill.py: delay kill point PASS 3/3, inflight PASS (1 replay absorbed); 176 tests green |
+| S07 | step/s07-retries | | ready for review | Queue-scheduled retries with backoff; failure drills a, b, c PASS (docs/VERIFICATION.md); 195 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
@@ -32,6 +33,8 @@
 - 2026-12-08: S05 also includes the basic `delay` handler (resume_at, release until due) and the step cap, because the executor loop needed them; S06 adds crash-resume tests and the kill drill, S10 the cap tests and extra caps. The approval gate check runs before handler lookup, so `order_action` without an approved approval already fails `approval_required`.
 
 - 2026-12-08: In-flight drill waits latency + 2 s after the kill before restarting the worker, so the killed request finishes inside the mock world and the resumed call meets the stored key (the mock world stores keys only after it responds, P10).
+
+- 2026-12-08: Drill (c) keeps the 15 s latency until the first timed-out call has finished in the mock world, then restores it; restoring earlier would let a retry execute before the first call stores its key (P10), which is a property of the mock world, not the engine.
 
 ## Known issues
 - GitGuardian flags the demo webhook secrets in the provided `data/seed_workflows.json` (unchangeable starter data). Needs Aswin's call: mark as false positive in GitGuardian, or add a `.gitguardian.yaml` ignore.
