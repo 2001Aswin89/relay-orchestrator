@@ -55,7 +55,7 @@ def test_seeded_workflows_listed_as_published(client, seeded):
     r = client.get("/workflows")
     assert r.status_code == 200
     rows = {w["id"]: w for w in r.json()["workflows"]}
-    assert set(rows) == {s["id"] for s in SEEDS}
+    assert set(rows) == {s["id"] for s in SEEDS} | {"wf_schema_demo"}
     for row in rows.values():
         assert row["status"] == "published"
         assert row["version"] == 1
@@ -222,4 +222,4 @@ def test_masking_does_not_change_stored_definition(client, db):
 
 
 def test_seed_definition_unchanged_by_load():
-    assert copy.deepcopy(load_definitions()) == SEEDS
+    assert copy.deepcopy(load_definitions()[: len(SEEDS)]) == SEEDS

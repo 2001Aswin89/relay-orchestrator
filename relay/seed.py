@@ -15,7 +15,10 @@ from relay.rules.validator import validate_definition
 from relay.workflows import now
 
 log = logging.getLogger("relay.seed")
-SEED_FILES = [DATA_DIR / "seed_workflows.json"]
+SEED_FILES = [
+    DATA_DIR / "seed_workflows.json",
+    DATA_DIR.parent / "demo" / "extra_workflows.json",  # our own demo data
+]
 
 
 def load_definitions(paths: list[Path] = SEED_FILES) -> list[dict[str, Any]]:
