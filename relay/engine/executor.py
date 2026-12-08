@@ -7,7 +7,7 @@ then any approval row.
 
 import logging
 import time
-from dataclasses import dataclass
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -15,6 +15,8 @@ from sqlalchemy import exists, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, sessionmaker
 
+from relay.adapters.ai.base import AIAdapter
+from relay.adapters.ai.factory import build_adapter
 from relay.adapters.http_client import HttpClient, get_http_client
 from relay.config import Settings, get_settings
 from relay.engine.context import RunContext, TemplateError
@@ -33,11 +35,25 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
-@dataclass
 class Deps:
-    http: HttpClient
-    mock_world_url: str
-    settings: Settings
+    """What handlers may use. The AI adapter is built on first use, so a worker
+    without AI configuration still runs deterministic workflows."""
+
+    def __init__(self, http: HttpClient, settings: Settings, ai: AIAdapter | None = None):
+        self.http = http
+        self.settings = settings
+        self.mock_world_url = settings.mock_world_url
+        self._ai = ai
+        self.renew_lease: Callable[[], bool] | None = None
+
+    @property
+    def ai(self) -> AIAdapter:
+        if self._ai is None:
+            try:
+                self._ai = build_adapter(self.settings)
+            except ValueError as exc:
+                raise StepError("ai_not_configured", str(exc)) from None
+        return self._ai
 
 
 class Executor:
@@ -49,16 +65,13 @@ class Executor:
         settings: Settings | None = None,
         http: HttpClient | None = None,
         catalog: Catalog | None = None,
+        ai: AIAdapter | None = None,
     ):
         self.sf = session_factory
         self.worker_id = worker_id
         self.settings = settings or get_settings()
         self.catalog = catalog or get_catalog()
-        self.deps = Deps(
-            http=http or get_http_client(),
-            mock_world_url=self.settings.mock_world_url,
-            settings=self.settings,
-        )
+        self.deps = Deps(http=http or get_http_client(), settings=self.settings, ai=ai)
 
     # ---------------------------------------------------------------- loop
 
@@ -223,6 +236,7 @@ class Executor:
             )
             s.commit()  # attempt and key are durable before any external call
 
+        self.deps.renew_lease = lambda: self._renew(run_id)
         started = time.monotonic()
         try:
             outcome = HANDLERS[step.node_type](call, self.deps)
@@ -244,6 +258,7 @@ class Executor:
             step.duration_ms = (step.duration_ms or 0) + elapsed_ms
 
             if error is not None:
+                self._record_ai_usage(run, step, error.details, secrets)
                 if should_retry(error.retryable, step.attempt, self.settings.retry_max_attempts):
                     delay = backoff_seconds(
                         step.attempt,
@@ -274,12 +289,17 @@ class Executor:
 
             if isinstance(outcome, Success):
                 self._succeed_step(step, mask_values(outcome.output, secrets))
-                step.tokens_prompt = outcome.tokens_prompt
-                step.tokens_completion = outcome.tokens_completion
-                step.ai_attempts = outcome.ai_attempts
-                run.ai_tokens_used += (outcome.tokens_prompt or 0) + (
-                    outcome.tokens_completion or 0
-                )
+                if outcome.ai_attempts is not None:
+                    self._record_ai_usage(
+                        run,
+                        step,
+                        {
+                            "ai_attempts": outcome.ai_attempts,
+                            "tokens_prompt": outcome.tokens_prompt,
+                            "tokens_completion": outcome.tokens_completion,
+                        },
+                        secrets,
+                    )
                 s.commit()
                 return True
 
@@ -321,6 +341,29 @@ class Executor:
             return False
 
     # ------------------------------------------------------------- helpers
+
+    def _renew(self, run_id: str) -> bool:
+        """Extends the lease (called before each model call)."""
+        with self.sf() as s:
+            result = s.execute(
+                update(Run)
+                .where(Run.id == run_id, Run.lease_owner == self.worker_id)
+                .values(lease_expires_at=utcnow() + timedelta(seconds=self.settings.lease_seconds))
+            )
+            s.commit()
+            return result.rowcount == 1
+
+    @staticmethod
+    def _record_ai_usage(run: Run, step: Step, details: dict, secrets: list[str]) -> None:
+        """Keeps AI calls and tokens in the trace even when the step fails."""
+        if "ai_attempts" not in details:
+            return
+        prompt = int(details.get("tokens_prompt") or 0)
+        completion = int(details.get("tokens_completion") or 0)
+        step.ai_attempts = mask_values((step.ai_attempts or []) + details["ai_attempts"], secrets)
+        step.tokens_prompt = (step.tokens_prompt or 0) + prompt
+        step.tokens_completion = (step.tokens_completion or 0) + completion
+        run.ai_tokens_used += prompt + completion
 
     @staticmethod
     def _cap_exceeded(run: Run, next_id: str) -> dict[str, Any] | None:
