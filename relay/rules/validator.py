@@ -137,9 +137,7 @@ def _node_problems(node: dict[str, Any], ids: set[str], catalog: Catalog) -> lis
         target = node.get(key)
         if target is None:
             if spec.branches:
-                problems.append(
-                    Problem("dangling_reference", f"{ntype} node needs '{key}'", nid)
-                )
+                problems.append(Problem("dangling_reference", f"{ntype} node needs '{key}'", nid))
             continue
         if not isinstance(target, str) or target not in ids:
             problems.append(

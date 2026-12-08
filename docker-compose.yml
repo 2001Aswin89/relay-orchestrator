@@ -56,8 +56,7 @@ services:
       target: runtime
     image: relay-runtime:local
     environment: *app-env
-    # Seeding joins in S03.
-    command: ["alembic", "upgrade", "head"]
+    command: ["sh", "-c", "alembic upgrade head && python -m relay.seed"]
     depends_on:
       postgres:
         condition: service_healthy

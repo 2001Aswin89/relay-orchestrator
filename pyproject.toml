@@ -19,3 +19,6 @@ addopts = "-ra"
 
 [tool.ruff.lint.per-file-ignores]
 "migrations/versions/*" = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Body", "fastapi.Query", "fastapi.Header"]

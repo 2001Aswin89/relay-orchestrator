@@ -91,3 +91,25 @@ def mock_world(mock_world_server: str) -> str:
     req = urllib.request.Request(f"{mock_world_server}/admin/reset", data=b"{}", method="POST")
     urllib.request.urlopen(req, timeout=5)
     return mock_world_server
+
+
+@pytest.fixture
+def client(db: sessionmaker[Session]):
+    """API client bound to the test database. Sends the demo bearer token by default."""
+    from fastapi.testclient import TestClient
+
+    from relay.api.deps import get_db
+    from relay.api.main import app
+
+    def _get_db():
+        session = db()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = _get_db
+    token = get_settings().relay_api_token.get_secret_value()
+    with TestClient(app, headers={"Authorization": f"Bearer {token}"}) as c:
+        yield c
+    app.dependency_overrides.clear()
