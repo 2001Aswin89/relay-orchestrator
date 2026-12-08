@@ -3,7 +3,7 @@
 ## Current
 - Step: S07 — Retries, backoff, timeouts
 - Branch: step/s07-retries (stacked on step/s06-durability)
-- PR: (link)
+- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/8
 - State: ready for review
 - Next action: Aswin merges #1–#8 in order; S08 (approvals, gate, cancel) starts stacked on step/s07-retries.
 
@@ -17,7 +17,7 @@
 | S04 | step/s04-triggers-runs | [#5](https://github.com/2001Aswin89/relay-orchestrator/pull/5) | ready for review | Triggers, runs API, RunContext, claim/lease, heartbeat; smoke 1, 3, 4 PASS (Tuesday gate); 147 tests green |
 | S05 | step/s05-executor-core | [#6](https://github.com/2001Aswin89/relay-orchestrator/pull/6) | ready for review | Executor loop, http client, condition/notify/http_request/delay handlers, step cap, gate; smoke 2, 4, small expense, 6 PASS; 172 tests green |
 | S06 | step/s06-durability | [#7](https://github.com/2001Aswin89/relay-orchestrator/pull/7) | ready for review | Crash-resume tests; tools/kill_resume_drill.py: delay kill point PASS 3/3, inflight PASS (1 replay absorbed); 176 tests green |
-| S07 | step/s07-retries | | ready for review | Queue-scheduled retries with backoff; failure drills a, b, c PASS (docs/VERIFICATION.md); 195 tests green |
+| S07 | step/s07-retries | [#8](https://github.com/2001Aswin89/relay-orchestrator/pull/8) | ready for review | Queue-scheduled retries with backoff; failure drills a, b, c PASS (docs/VERIFICATION.md); 195 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
