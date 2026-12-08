@@ -1,11 +1,11 @@
 # Progress
 
 ## Current
-- Step: S05 — Executor core and deterministic steps
-- Branch: step/s05-executor-core (stacked on step/s04-triggers-runs)
-- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/6
+- Step: S06 — Delay, crash resume, kill drill
+- Branch: step/s06-durability (stacked on step/s05-executor-core)
+- PR: (link)
 - State: ready for review
-- Next action: Aswin merges #1–#6 in order (tags m1-core after S03, m2-engine after S05); S06 (durability, kill drill) starts stacked on step/s05-executor-core.
+- Next action: Aswin merges #1–#7 in order; S07 (retries) starts stacked on step/s06-durability.
 
 ## Step log
 | Step | Branch | PR | Status | Notes |
@@ -16,6 +16,7 @@
 | S03 | step/s03-workflow-api | [#4](https://github.com/2001Aswin89/relay-orchestrator/pull/4) | ready for review | Workflow routes, auth, contract errors, masking, seed; smoke 1 and 3 PASS; CI green |
 | S04 | step/s04-triggers-runs | [#5](https://github.com/2001Aswin89/relay-orchestrator/pull/5) | ready for review | Triggers, runs API, RunContext, claim/lease, heartbeat; smoke 1, 3, 4 PASS (Tuesday gate); 147 tests green |
 | S05 | step/s05-executor-core | [#6](https://github.com/2001Aswin89/relay-orchestrator/pull/6) | ready for review | Executor loop, http client, condition/notify/http_request/delay handlers, step cap, gate; smoke 2, 4, small expense, 6 PASS; 172 tests green |
+| S06 | step/s06-durability | | ready for review | Crash-resume tests; tools/kill_resume_drill.py: delay kill point PASS 3/3, inflight PASS (1 replay absorbed); 176 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
@@ -29,6 +30,8 @@
 - 2026-12-08: Webhook check order: 404 unknown, 409 not published, 409 not webhook, 401 secret, then 422 body (body is only parsed after the secret passes). Run responses include both `id` and `run_id`. Trace responses also mask any occurrence of the webhook secret or AI key inside inputs and outputs.
 
 - 2026-12-08: S05 also includes the basic `delay` handler (resume_at, release until due) and the step cap, because the executor loop needed them; S06 adds crash-resume tests and the kill drill, S10 the cap tests and extra caps. The approval gate check runs before handler lookup, so `order_action` without an approved approval already fails `approval_required`.
+
+- 2026-12-08: In-flight drill waits latency + 2 s after the kill before restarting the worker, so the killed request finishes inside the mock world and the resumed call meets the stored key (the mock world stores keys only after it responds, P10).
 
 ## Known issues
 - GitGuardian flags the demo webhook secrets in the provided `data/seed_workflows.json` (unchangeable starter data). Needs Aswin's call: mark as false positive in GitGuardian, or add a `.gitguardian.yaml` ignore.
