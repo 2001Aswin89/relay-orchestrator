@@ -26,6 +26,7 @@
 | S13 | step/s13-verification | [#14](https://github.com/2001Aswin89/relay-orchestrator/pull/14) | ready for review | tools/reviewer_checks.py 5/5 PASS (double webhook per key, republish while paused, gate bypass, secret search, restart); tools/run_all_checks.ps1 all PASS; VERIFICATION.md draft |
 
 ## Decisions
+- 2026-12-08: live model is `gemini-3.5-flash-lite` via the Gemini OpenAI-compatible endpoint; `gemini-3.8-flash` and `gemini-flash-latest` returned 503 (high demand) or timed out. Live check: no safety failures, 1 label difference (pay_001); recorded in docs/VERIFICATION.md.
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
 - 2026-12-08: Plan v3 is the version in docs/PLAN.md. Repo created by Claude with Aswin's approval.
 - 2026-12-08: Starter files copied from the starter commit's git blobs (LF), byte-identical to fe30f4a.
