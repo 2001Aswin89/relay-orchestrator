@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Stages: base (deps) -> dev (pytest, ruff) -> tools (+ Docker CLI); base -> runtime.
-# The console build stage arrives in S09.
+# console (Node) builds the React app that runtime serves at /console.
 
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -20,8 +20,16 @@ FROM dev AS tools
 COPY --from=docker:27-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker:27-cli /usr/local/libexec/docker/cli-plugins /usr/local/libexec/docker/cli-plugins
 
+FROM node:22-alpine AS console
+WORKDIR /console
+COPY console/package.json console/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY console/ ./
+RUN npm run build
+
 FROM base AS runtime
 COPY . .
+COPY --from=console /console/dist /app/console/dist
 RUN useradd --create-home --uid 1000 relay && chown -R relay /app
 USER relay
 EXPOSE 8080

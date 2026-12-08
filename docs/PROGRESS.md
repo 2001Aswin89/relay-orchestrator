@@ -1,11 +1,11 @@
 # Progress
 
 ## Current
-- Step: S08 — Approvals, gate, cancel
-- Branch: step/s08-approvals (stacked on step/s07-retries)
-- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/9
+- Step: S09 — Console
+- Branch: step/s09-console (stacked on step/s08-approvals)
+- PR: (link)
 - State: ready for review
-- Next action: Aswin merges #1–#9 in order; S09 (console) starts stacked on step/s08-approvals.
+- Next action: Aswin merges #1–#10 in order; S10 (step cap tests, extra caps, full CI) starts stacked on step/s09-console.
 
 ## Step log
 | Step | Branch | PR | Status | Notes |
@@ -19,6 +19,7 @@
 | S06 | step/s06-durability | [#7](https://github.com/2001Aswin89/relay-orchestrator/pull/7) | ready for review | Crash-resume tests; tools/kill_resume_drill.py: delay kill point PASS 3/3, inflight PASS (1 replay absorbed); 176 tests green |
 | S07 | step/s07-retries | [#8](https://github.com/2001Aswin89/relay-orchestrator/pull/8) | ready for review | Queue-scheduled retries with backoff; failure drills a, b, c PASS (docs/VERIFICATION.md); 195 tests green |
 | S08 | step/s08-approvals | [#9](https://github.com/2001Aswin89/relay-orchestrator/pull/9) | ready for review | Approval + order_action handlers, approvals API, reject, cancel; full smoke 28 PASS / 0 WARN / 0 FAIL; 217 tests green |
+| S09 | step/s09-console | | ready for review | React console at /console: sign-in, runs, run detail + cancel, approvals, workflows + trigger, heartbeat; checked in a browser; smoke 28/0/0; 225 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
