@@ -1,11 +1,11 @@
 # Progress
 
 ## Current
-- Step: S13 — Verification tooling and reviewer checks
-- Branch: step/s13-verification (stacked on step/s12-triage)
-- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/14
+- Step: S14 — Documentation
+- Branch: step/s14-docs (stacked on step/s13-verification)
+- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/15
 - State: ready for review
-- Next action: S14 docs (Fri). Live AI check still waits for the key in .env; then run `python tools/live_ai_check.py` and fill the live section of docs/VERIFICATION.md.
+- Next action: S15 release (Fri): fresh clone, `docker compose down -v`, `tools/run_all_checks.ps1`, finalise VERIFICATION; Aswin records the video per docs/DEMO_SCRIPT.md.
 
 ## Step log
 | Step | Branch | PR | Status | Notes |
@@ -24,6 +24,7 @@
 | S11 | step/s11-ai-step | [#12](https://github.com/2001Aswin89/relay-orchestrator/pull/12) | ready for review | OpenAI-compatible + fake adapters, ai handler (validate, one repair, ai_output_invalid), tokens and ai_attempts in trace, lease renewed before model calls; 257 tests green; live call pending key |
 | S12 | step/s12-triage | [#13](https://github.com/2001Aswin89/relay-orchestrator/pull/13) | ready for review | Triage e2e with fake model: complaint/question to #support, refund waits then 1 refund + 1 email; inject_001 never refunds without approval (any label, extra fields rejected); inject_002 notifies only #support; wf_schema_demo shows repair; tools/live_ai_check.py; 268 tests, smoke 28/0/0 |
 | S13 | step/s13-verification | [#14](https://github.com/2001Aswin89/relay-orchestrator/pull/14) | ready for review | tools/reviewer_checks.py 5/5 PASS (double webhook per key, republish while paused, gate bypass, secret search, restart); tools/run_all_checks.ps1 all PASS; VERIFICATION.md draft |
+| S14 | step/s14-docs | [#15](https://github.com/2001Aswin89/relay-orchestrator/pull/15) | ready for review | README (quick start, diagrams, recovery design, API, console, checks, AI provider, limitations, credits), docs/ARCHITECTURE.md, docs/API.md (real responses), docs/DEMO_SCRIPT.md; live AI check recorded |
 
 ## Decisions
 - 2026-12-08: live model is `gemini-3.5-flash-lite` via the Gemini OpenAI-compatible endpoint; `gemini-3.8-flash` and `gemini-flash-latest` returned 503 (high demand) or timed out. Live check: no safety failures, 1 label difference (pay_001); recorded in docs/VERIFICATION.md.
