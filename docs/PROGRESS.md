@@ -3,7 +3,7 @@
 ## Current
 - Step: S04 — Triggers, RunContext, runs API, claim and lease
 - Branch: step/s04-triggers-runs (stacked on step/s03-workflow-api)
-- PR: (link)
+- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/5
 - State: ready for review
 - Next action: Aswin merges #1–#5 in order (tag m1-core after S03); S05 (executor core) starts from main or stacked on step/s04-triggers-runs.
 
@@ -14,7 +14,7 @@
 | S01 | step/s01-database | [#2](https://github.com/2001Aswin89/relay-orchestrator/pull/2) | ready for review | 5 tables via Alembic 0001; relay_test DB; CI green |
 | S02 | step/s02-rule-engine | [#3](https://github.com/2001Aswin89/relay-orchestrator/pull/3) | ready for review | relay/rules: catalog, validator, graph, conditions; CI green |
 | S03 | step/s03-workflow-api | [#4](https://github.com/2001Aswin89/relay-orchestrator/pull/4) | ready for review | Workflow routes, auth, contract errors, masking, seed; smoke 1 and 3 PASS; CI green |
-| S04 | step/s04-triggers-runs | | ready for review | Triggers, runs API, RunContext, claim/lease, heartbeat; smoke 1, 3, 4 PASS (Tuesday gate); 147 tests green |
+| S04 | step/s04-triggers-runs | [#5](https://github.com/2001Aswin89/relay-orchestrator/pull/5) | ready for review | Triggers, runs API, RunContext, claim/lease, heartbeat; smoke 1, 3, 4 PASS (Tuesday gate); 147 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
