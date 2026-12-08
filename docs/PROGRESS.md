@@ -3,7 +3,7 @@
 ## Current
 - Step: S11 — AI adapter and AI step
 - Branch: step/s11-ai-step (stacked on step/s10-caps-ci)
-- PR: (link)
+- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/12
 - State: ready for review (live AI check pending Aswin's Gemini key in .env)
 - Next action: Aswin adds AI_PROVIDER=openai_compatible and AI_API_KEY to .env; then pick a Flash model, run one live call on pay_001 and record it here. S12 starts stacked on step/s11-ai-step.
 
@@ -21,7 +21,7 @@
 | S08 | step/s08-approvals | [#9](https://github.com/2001Aswin89/relay-orchestrator/pull/9) | ready for review | Approval + order_action handlers, approvals API, reject, cancel; full smoke 28 PASS / 0 WARN / 0 FAIL; 217 tests green |
 | S09 | step/s09-console | [#10](https://github.com/2001Aswin89/relay-orchestrator/pull/10) | ready for review | React console at /console: sign-in, runs, run detail + cancel, approvals, workflows + trigger, heartbeat; checked in a browser; smoke 28/0/0; 225 tests green |
 | S10 | step/s10-caps-ci | [#11](https://github.com/2001Aswin89/relay-orchestrator/pull/11) | ready for review | Cap tests, token budget cap, CI runs smoke (0 WARN) + kill drill + restart check; 229 tests green |
-| S11 | step/s11-ai-step | | ready for review | OpenAI-compatible + fake adapters, ai handler (validate, one repair, ai_output_invalid), tokens and ai_attempts in trace, lease renewed before model calls; 257 tests green; live call pending key |
+| S11 | step/s11-ai-step | [#12](https://github.com/2001Aswin89/relay-orchestrator/pull/12) | ready for review | OpenAI-compatible + fake adapters, ai handler (validate, one repair, ai_output_invalid), tokens and ai_attempts in trace, lease renewed before model calls; 257 tests green; live call pending key |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
