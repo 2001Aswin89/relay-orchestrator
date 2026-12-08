@@ -1,11 +1,11 @@
 # Progress
 
 ## Current
-- Step: S05 — Executor core and deterministic steps
+- Step: S05 â€” Executor core and deterministic steps
 - Branch: step/s05-executor-core (stacked on step/s04-triggers-runs)
 - PR: (link)
 - State: ready for review
-- Next action: Aswin merges #1–#6 in order (tags m1-core after S03, m2-engine after S05); S06 (durability, kill drill) starts stacked on step/s05-executor-core.
+- Next action: Aswin merges #1â€“#6 in order (tags m1-core after S03, m2-engine after S05); S06 (durability, kill drill) starts stacked on step/s05-executor-core.
 
 ## Step log
 | Step | Branch | PR | Status | Notes |
