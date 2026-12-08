@@ -1,11 +1,11 @@
 # Progress
 
 ## Current
-- Step: S04 — Triggers, RunContext, runs API, claim and lease
-- Branch: step/s04-triggers-runs (stacked on step/s03-workflow-api)
-- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/5
+- Step: S05 — Executor core and deterministic steps
+- Branch: step/s05-executor-core (stacked on step/s04-triggers-runs)
+- PR: (link)
 - State: ready for review
-- Next action: Aswin merges #1–#5 in order (tag m1-core after S03); S05 (executor core) starts from main or stacked on step/s04-triggers-runs.
+- Next action: Aswin merges #1–#6 in order (tags m1-core after S03, m2-engine after S05); S06 (durability, kill drill) starts stacked on step/s05-executor-core.
 
 ## Step log
 | Step | Branch | PR | Status | Notes |
@@ -15,6 +15,7 @@
 | S02 | step/s02-rule-engine | [#3](https://github.com/2001Aswin89/relay-orchestrator/pull/3) | ready for review | relay/rules: catalog, validator, graph, conditions; CI green |
 | S03 | step/s03-workflow-api | [#4](https://github.com/2001Aswin89/relay-orchestrator/pull/4) | ready for review | Workflow routes, auth, contract errors, masking, seed; smoke 1 and 3 PASS; CI green |
 | S04 | step/s04-triggers-runs | [#5](https://github.com/2001Aswin89/relay-orchestrator/pull/5) | ready for review | Triggers, runs API, RunContext, claim/lease, heartbeat; smoke 1, 3, 4 PASS (Tuesday gate); 147 tests green |
+| S05 | step/s05-executor-core | | ready for review | Executor loop, http client, condition/notify/http_request/delay handlers, step cap, gate; smoke 2, 4, small expense, 6 PASS; 172 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
@@ -26,6 +27,8 @@
 - 2026-12-08: Structural problems at create/update return 422 with code `invalid_shape`; non-object JSON bodies return 422 `invalid_request`. `GET /health` now checks the DB and returns `worker_last_seen` (null until S04 writes heartbeats).
 
 - 2026-12-08: Webhook check order: 404 unknown, 409 not published, 409 not webhook, 401 secret, then 422 body (body is only parsed after the secret passes). Run responses include both `id` and `run_id`. Trace responses also mask any occurrence of the webhook secret or AI key inside inputs and outputs.
+
+- 2026-12-08: S05 also includes the basic `delay` handler (resume_at, release until due) and the step cap, because the executor loop needed them; S06 adds crash-resume tests and the kill drill, S10 the cap tests and extra caps. The approval gate check runs before handler lookup, so `order_action` without an approved approval already fails `approval_required`.
 
 ## Known issues
 - GitGuardian flags the demo webhook secrets in the provided `data/seed_workflows.json` (unchangeable starter data). Needs Aswin's call: mark as false positive in GitGuardian, or add a `.gitguardian.yaml` ignore.

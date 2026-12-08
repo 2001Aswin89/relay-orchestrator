@@ -160,14 +160,14 @@ def test_clear_stale_leases(db):
         assert s.get(Run, ids[0]).lease_owner is None
 
 
-def test_worker_tick_heartbeats_and_releases(db, client):
+def test_worker_tick_heartbeats_and_executes(db, client):
     [rid] = make_runs(db, 1)
     worker = Worker("test-worker", session_factory=db)
     worker.startup()
     assert worker.tick() == rid
     with db() as s:
         run = s.get(Run, rid)
-        assert run.status == "running" and run.lease_owner is None
+        assert run.status == "succeeded" and run.lease_owner is None
         assert s.get(WorkerHeartbeat, "test-worker") is not None
     health = client.get("/health").json()
     assert health["worker_last_seen"] is not None
