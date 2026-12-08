@@ -3,7 +3,7 @@
 ## Current
 - Step: S06 — Delay, crash resume, kill drill
 - Branch: step/s06-durability (stacked on step/s05-executor-core)
-- PR: (link)
+- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/7
 - State: ready for review
 - Next action: Aswin merges #1–#7 in order; S07 (retries) starts stacked on step/s06-durability.
 
@@ -16,7 +16,7 @@
 | S03 | step/s03-workflow-api | [#4](https://github.com/2001Aswin89/relay-orchestrator/pull/4) | ready for review | Workflow routes, auth, contract errors, masking, seed; smoke 1 and 3 PASS; CI green |
 | S04 | step/s04-triggers-runs | [#5](https://github.com/2001Aswin89/relay-orchestrator/pull/5) | ready for review | Triggers, runs API, RunContext, claim/lease, heartbeat; smoke 1, 3, 4 PASS (Tuesday gate); 147 tests green |
 | S05 | step/s05-executor-core | [#6](https://github.com/2001Aswin89/relay-orchestrator/pull/6) | ready for review | Executor loop, http client, condition/notify/http_request/delay handlers, step cap, gate; smoke 2, 4, small expense, 6 PASS; 172 tests green |
-| S06 | step/s06-durability | | ready for review | Crash-resume tests; tools/kill_resume_drill.py: delay kill point PASS 3/3, inflight PASS (1 replay absorbed); 176 tests green |
+| S06 | step/s06-durability | [#7](https://github.com/2001Aswin89/relay-orchestrator/pull/7) | ready for review | Crash-resume tests; tools/kill_resume_drill.py: delay kill point PASS 3/3, inflight PASS (1 replay absorbed); 176 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
