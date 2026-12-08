@@ -3,7 +3,7 @@
 ## Current
 - Step: S02 — Catalog and rule engine
 - Branch: step/s02-rule-engine (stacked on step/s01-database)
-- PR: (link)
+- PR: https://github.com/2001Aswin89/relay-orchestrator/pull/3
 - State: ready for review
 - Next action: Aswin merges #1, #2, then S02; S03 (workflow API) starts stacked on step/s02-rule-engine.
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | S00 | step/s00-bootstrap | [#1](https://github.com/2001Aswin89/relay-orchestrator/pull/1) | ready for review | Stack healthy; CI green; repo settings applied |
 | S01 | step/s01-database | [#2](https://github.com/2001Aswin89/relay-orchestrator/pull/2) | ready for review | 5 tables via Alembic 0001; relay_test DB; CI green |
-| S02 | step/s02-rule-engine | | ready for review | relay/rules: catalog, validator, graph, conditions; 73 tests green |
+| S02 | step/s02-rule-engine | [#3](https://github.com/2001Aswin89/relay-orchestrator/pull/3) | ready for review | relay/rules: catalog, validator, graph, conditions; 73 tests green |
 
 ## Decisions
 - 2026-12-07: Plan v1 adopted (docs/PLAN.md).
