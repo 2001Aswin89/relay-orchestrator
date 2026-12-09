@@ -10,6 +10,7 @@ Built for the Airtribe capstone on the
 
 - [Architecture](docs/ARCHITECTURE.md): components, data model, engine loop, decisions, problems and fixes
 - [API reference](docs/API.md): every route with examples
+- [Testing strategy](docs/TESTING_STRATEGY.md): test layers, risks covered, mapping to the evaluation guide
 - [Verification](docs/VERIFICATION.md): results of every check, the drills, and the live AI run
 - [Demo script](docs/DEMO_SCRIPT.md): the five-minute walkthrough
 
