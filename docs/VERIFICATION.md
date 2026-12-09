@@ -11,9 +11,23 @@ pytest, the smoke test, the kill drill and the reviewer checks, then prints one 
 | Date (UTC) | Commit | pytest | smoke | kill drill | reviewer checks |
 |---|---|---|---|---|---|
 | 2026-12-08 | eaea734 (S12) | PASS (268) | PASS 28/0/0 | PASS | PASS 5/5 |
+| 2026-12-09 | 8110061 (testing strategy) | PASS (268) | PASS 28/0/0 | PASS | PASS 5/5 |
 
 CI (`.github/workflows/ci.yml`, job `ci`) runs ruff, pytest, the smoke test (0 warnings
 required), the kill drill and the restart check on every push.
+
+## Full test run per the testing strategy — 2026-12-09 (commit 8110061)
+
+| Layer | Command | Result |
+|---|---|---|
+| Lint | `ruff check .` | PASS |
+| Unit + integration | `pytest -q` | 268 passed |
+| Contract | smoke test | 28 passed, 0 warnings, 0 failed |
+| Durability, delay kill | `kill_resume_drill.py` | PASS, 3 executed, 0 replays, duplication_check exit 0 |
+| Durability, in-flight kill | `kill_resume_drill.py --kill-point inflight` | PASS, 3 executed, 1 replay absorbed, exit 0 |
+| Resilience | `failure_drills.py a b c` | a PASS (3 attempts); b PASS (10/10, 2 retries, dup exit 0); c PASS (1 executed, 1 replay) |
+| Reviewer checks | `reviewer_checks.py` | 5/5 PASS, AI key included in the secret search |
+| Live AI | `live_ai_check.py` (gemini-3.5-flash-lite) | No safety failures; same labels as 2026-12-08 (pay_001 read as refund_request and held at the gate) |
 
 ## Kill-and-resume drill (R6) — S06
 
