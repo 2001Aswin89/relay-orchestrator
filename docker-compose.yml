@@ -1,0 +1,121 @@
+name: relay
+
+x-app-env: &app-env
+  DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://relay:relay@postgres:5432/relay}
+  TEST_DATABASE_URL: ${TEST_DATABASE_URL:-postgresql+psycopg://relay:relay@postgres:5432/relay_test}
+  RELAY_API_TOKEN: ${RELAY_API_TOKEN:-relay-demo-token}
+  MOCK_WORLD_URL: ${MOCK_WORLD_URL:-http://mockworld:9210}
+  URL_REWRITES: ${URL_REWRITES:-http://localhost:9210=>http://mockworld:9210}
+  HTTP_TIMEOUT_SECONDS: ${HTTP_TIMEOUT_SECONDS:-10}
+  RETRY_MAX_ATTEMPTS: ${RETRY_MAX_ATTEMPTS:-5}
+  RETRY_BASE_SECONDS: ${RETRY_BASE_SECONDS:-2}
+  RETRY_MAX_SECONDS: ${RETRY_MAX_SECONDS:-30}
+  WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-0.5}
+  LEASE_SECONDS: ${LEASE_SECONDS:-120}
+  AI_PROVIDER: ${AI_PROVIDER:-fake}
+  AI_BASE_URL: ${AI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai/}
+  AI_API_KEY: ${AI_API_KEY:-}
+  AI_MODEL: ${AI_MODEL:-}
+  AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-30}
+  APPROVAL_DECIDER: ${APPROVAL_DECIDER:-demo-approver}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: relay
+      POSTGRES_DB: relay
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay -d relay"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mockworld:
+    image: python:3.12-slim
+    command: ["python", "/scripts/mock_world.py", "--port", "9210"]
+    volumes:
+      - ./scripts:/scripts:ro
+    ports:
+      - "9210:9210"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9210/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  init:
+    build:
+      context: .
+      target: runtime
+    image: relay-runtime:local
+    environment: *app-env
+    command: ["sh", "-c", "alembic upgrade head && python -m relay.seed"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: relay-runtime:local
+    build:
+      context: .
+      target: runtime
+    environment: *app-env
+    ports:
+      - "8080:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  worker:
+    image: relay-runtime:local
+    build:
+      context: .
+      target: runtime
+    environment: *app-env
+    command: ["python", "-m", "relay.engine.worker"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      mockworld:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dev:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: dev
+    environment: *app-env
+    volumes:
+      - .:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  tools:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: tools
+    environment: *app-env
+    volumes:
+      - .:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    working_dir: /app
+
+volumes:
+  pgdata:

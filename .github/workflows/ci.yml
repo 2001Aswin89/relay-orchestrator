@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lint (ruff)
+        run: |
+          pip install "ruff>=0.8,<1"
+          ruff check .
+
+      - name: Start stack
+        run: docker compose up -d --build --wait api worker mockworld
+
+      - name: Health checks
+        run: |
+          curl -fsS http://localhost:8080/health
+          curl -fsS http://localhost:9210/health
+
+      - name: Tests
+        run: docker compose run --rm dev pytest -q
+
+      - name: Build tools image
+        run: docker compose --profile tools build tools
+
+      - name: Smoke test (must pass with 0 warnings)
+        run: |
+          docker compose run --rm tools python scripts/smoke_test.py --url http://api:8080 --token relay-demo-token --world http://mockworld:9210 | tee smoke.txt
+          grep -Eq "passed, 0 warnings, 0 failed" smoke.txt
+
+      - name: Kill-and-resume drill
+        run: docker compose run --rm tools python tools/kill_resume_drill.py
+
+      - name: Queued runs survive a restart
+        run: docker compose run --rm tools python tools/restart_check.py
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
